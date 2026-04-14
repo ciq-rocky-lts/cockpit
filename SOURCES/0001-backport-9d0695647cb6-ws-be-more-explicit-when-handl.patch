@@ -1,0 +1,42 @@
+From 3642ede426e44271219ecbbc6acc94e1d6c01f14 Mon Sep 17 00:00:00 2001
+From: Pratham Patel <ppatel@ciq.com>
+Date: Mon, 13 Apr 2026 22:08:35 +0530
+Subject: [PATCH 1/1] backport 9d0695647cb6 ("ws: be more explicit when
+ handling hostnames on cli")
+---
+ src/cockpit/_vendor/ferny/session.py | 2 +-
+ src/cockpit/beiboot.py               | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/cockpit/_vendor/ferny/session.py b/src/cockpit/_vendor/ferny/session.py
+index 8cdc1d85a96e..e79983ed80de 100644
+--- a/src/cockpit/_vendor/ferny/session.py
++++ b/src/cockpit/_vendor/ferny/session.py
+@@ -145,7 +145,7 @@ class Session(SubprocessContext, InteractionHandler):
+ 
+         # SSH_ASKPASS_REQUIRE is not generally available, so use setsid
+         process = await asyncio.create_subprocess_exec(
+-            *('/usr/bin/ssh', *args, destination), env=env,
++            *('/usr/bin/ssh', *args, '--', destination), env=env,
+             start_new_session=True, stdin=asyncio.subprocess.DEVNULL,
+             stdout=asyncio.subprocess.DEVNULL, stderr=agent,  # type: ignore
+             preexec_fn=lambda: prctl(PR_SET_PDEATHSIG, signal.SIGKILL))
+diff --git a/src/cockpit/beiboot.py b/src/cockpit/beiboot.py
+index 7b4692e8653c..c6c4b770d498 100644
+--- a/src/cockpit/beiboot.py
++++ b/src/cockpit/beiboot.py
+@@ -213,9 +213,9 @@ class SshPeer(Peer):
+             host, _, port = self.destination.rpartition(':')
+             # catch cases like `host:123` but not cases like `[2001:abcd::1]
+             if port.isdigit():
+-                host_args = ['-p', port, host]
++                host_args = ['-p', port, '--', host]
+             else:
+-                host_args = [self.destination]
++                host_args = ['--', self.destination]
+ 
+             cmd = ('ssh', *host_args, shlex.join(cmd))
+ 
+-- 
+2.43.5
+
