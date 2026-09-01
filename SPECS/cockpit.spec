@@ -50,7 +50,7 @@ License:              LGPL-2.1-or-later
 URL:                  https://cockpit-project.org/
 
 Version:              323.1
-Release:              1.1%{?dist}
+Release:              1.2%{?dist}
 Source0:              https://github.com/cockpit-project/cockpit/releases/download/%{version}/cockpit-%{version}.tar.xz
 
 
@@ -159,6 +159,8 @@ BuildRequires:        python3-tox-current-env
 %endif
 
 Patch0001: 0001-backport-9d0695647cb6-ws-be-more-explicit-when-handl.patch
+# CVE-2026-76235 — upstream backport
+Patch2: cockpit-323.1-CVE-2026-76235.patch
 
 %prep
 %setup -q -n cockpit-%{version}
@@ -663,6 +665,9 @@ via PackageKit.
 
 # The changelog is automatically generated and merged
 %changelog
+* Mon Aug 31 2026 Jason Rodriguez <jrodriguez@ciq.com> - 323.1-1.2
+- Fix CVE-2026-76235
+
 * Mon Apr 13 2026 Pratham Patel <ppatel@ciq.com> - 311.2-1.1
 - Remediate CVE-2026-4631
 
